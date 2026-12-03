@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: chamidu-md-dashboard
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
