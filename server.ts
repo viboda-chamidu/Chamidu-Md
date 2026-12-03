@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express, { Response, Request } from "express";
 import path from "path";
 import fs from "fs";
@@ -307,7 +308,11 @@ async function startServer() {
   // API 4: Download Individual Files with Customized Session ID
   app.get("/api/bot/download/:filename", (req, res) => {
     const filename = req.params.filename;
-    const customSessionId = (req.query.sessionId as string) || "YOUR_SESSION_ID";
+    const requestedSessionId = req.query.sessionId;
+    const customSessionId =
+      typeof requestedSessionId === "string" && requestedSessionId.trim()
+        ? requestedSessionId.trim()
+        : "YOUR_SESSION_ID";
 
     try {
       if (filename === "app.json") {
@@ -333,8 +338,8 @@ async function startServer() {
       if (filename === "config.js") {
         let fileContent = fs.readFileSync(path.join(process.cwd(), "bot", "config.js"), "utf8");
         // Substitute session id logic
-        const targetRegex = /SESSION_ID:\s*process\.env\.SESSION_ID\s*===\s*undefined\s*\?\s*['"][^'"]*['"]\s*:\s*process\.env\.SESSION_ID/;
-        const customReplacement = `SESSION_ID: process.env.SESSION_ID === undefined ? '${customSessionId}' : process.env.SESSION_ID`;
+        const targetRegex = /SESSION_ID:\s*process\.env\.SESSION_ID\s*\|\|\s*(['"])[^'"]*\1/;
+        const customReplacement = `SESSION_ID: process.env.SESSION_ID || ${JSON.stringify(customSessionId)}`;
         fileContent = fileContent.replace(targetRegex, customReplacement);
 
         res.setHeader("Content-Disposition", 'attachment; filename="config.js"');
