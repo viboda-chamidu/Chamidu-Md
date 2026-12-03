@@ -212,7 +212,7 @@ async function runSimulatedSession(session: PairSession) {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json());
 
@@ -275,7 +275,7 @@ async function startServer() {
     session.clients.push(res);
 
     // Stream the current immediate state
-    res.write(`data: ${JSON.stringify({ type: "initial", status: session.status, code: session.code, qr: session.qr, sessionId: session.sessionId })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: "initial", status: session.status, code: session.code, qr: session.qr, sessionId: session.sessionId, error: session.error, isSimulated: session.isSimulated })}\n\n`);
 
     req.on("close", () => {
       // Remove client
@@ -365,7 +365,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Pairing Server running on http://localhost:${PORT}`);
+    console.log(`Chamidu MD server listening on port ${PORT}`);
   });
 }
 
