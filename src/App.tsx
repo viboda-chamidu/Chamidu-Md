@@ -50,9 +50,9 @@ export default function App() {
   // Pairing tool states
   const [method, setMethod] = useState<SessionMethod>("code");
   const [phoneNumber, setPhoneNumber] = useState<string>("");
-  const [isSimulated, setIsSimulated] = useState<boolean>(true);
+  const [isSimulated, setIsSimulated] = useState<boolean>(false);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
-  const [pairingCode, setPairingCode] = useState<string>("9477-ABCD");
+  const [pairingCode, setPairingCode] = useState<string>("");
   const [qrCode, setQrCode] = useState<string>("");
   const [sessionId, setSessionId] = useState<string>("");
   const [activePairSessionId, setActivePairSessionId] = useState<string>("");
@@ -133,7 +133,22 @@ export default function App() {
           const data = JSON.parse(event.data);
           
           if (data.type === "initial") {
-            addLog(`Handshaking completed with session authorization key ${sessionToken}.`, "success");
+            setStatus(data.status || "initializing");
+            if (data.code) setPairingCode(data.code);
+            if (data.qr) setQrCode(data.qr);
+
+            // The socket may finish before EventSource attaches; replay its latest state.
+            if (data.status === "success" && data.sessionId) {
+              setSessionId(data.sessionId);
+              setManualSessionId(data.sessionId);
+              setShowCelebration(true);
+              sseSource.close();
+            } else if (data.status === "error") {
+              setPairingCode(data.error || "The pairing session failed.");
+              sseSource.close();
+            }
+
+            addLog(`Pairing session ${sessionToken} is ${data.status || "initializing"}.`, "info");
           } else if (data.type === "status") {
             setStatus(data.status);
             if (data.status === "connecting") {

@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express, { Response, Request } from "express";
 import path from "path";
 import fs from "fs";
@@ -212,7 +213,7 @@ async function runSimulatedSession(session: PairSession) {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json());
 
@@ -275,7 +276,7 @@ async function startServer() {
     session.clients.push(res);
 
     // Stream the current immediate state
-    res.write(`data: ${JSON.stringify({ type: "initial", status: session.status, code: session.code, qr: session.qr, sessionId: session.sessionId })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: "initial", status: session.status, code: session.code, qr: session.qr, sessionId: session.sessionId, error: session.error, isSimulated: session.isSimulated })}\n\n`);
 
     req.on("close", () => {
       // Remove client
@@ -307,7 +308,11 @@ async function startServer() {
   // API 4: Download Individual Files with Customized Session ID
   app.get("/api/bot/download/:filename", (req, res) => {
     const filename = req.params.filename;
-    const customSessionId = (req.query.sessionId as string) || "YOUR_SESSION_ID";
+    const requestedSessionId = req.query.sessionId;
+    const customSessionId =
+      typeof requestedSessionId === "string" && requestedSessionId.trim()
+        ? requestedSessionId.trim()
+        : "YOUR_SESSION_ID";
 
     try {
       if (filename === "app.json") {
@@ -333,8 +338,8 @@ async function startServer() {
       if (filename === "config.js") {
         let fileContent = fs.readFileSync(path.join(process.cwd(), "bot", "config.js"), "utf8");
         // Substitute session id logic
-        const targetRegex = /SESSION_ID:\s*process\.env\.SESSION_ID\s*===\s*undefined\s*\?\s*['"][^'"]*['"]\s*:\s*process\.env\.SESSION_ID/;
-        const customReplacement = `SESSION_ID: process.env.SESSION_ID === undefined ? '${customSessionId}' : process.env.SESSION_ID`;
+        const targetRegex = /SESSION_ID:\s*process\.env\.SESSION_ID\s*\|\|\s*(['"])[^'"]*\1/;
+        const customReplacement = `SESSION_ID: process.env.SESSION_ID || ${JSON.stringify(customSessionId)}`;
         fileContent = fileContent.replace(targetRegex, customReplacement);
 
         res.setHeader("Content-Disposition", 'attachment; filename="config.js"');
@@ -365,7 +370,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Pairing Server running on http://localhost:${PORT}`);
+    console.log(`Chamidu MD server listening on port ${PORT}`);
   });
 }
 
