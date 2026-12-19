@@ -1,50 +1,65 @@
-# WA Downloader Bot
+# CHAMIDU-MD WhatsApp Bot
 
-WhatsApp bot that downloads user-authorized media links using `whatsapp-web.js` and `yt-dlp`.
+A no-external-API-key WhatsApp bot built with whatsapp-web.js.
 
-## Features
-- QR-based WhatsApp Web login
-- `!help`, `!ping`, `!dl <URL>`, `!mp3 <URL>`
-- Per-chat download lock
-- Download timeout and file-size checks
-- Temporary file cleanup
-- Environment-based configuration
+## Included
+- QR login and persistent LocalAuth session
+- Help/menu and ping
+- Video and MP3 downloads via yt-dlp + FFmpeg
+- Create a sticker by replying to an image/video with `!sticker`
+- Exact-keyword auto replies: `!replyadd hello|Hi there!`, `!replydel hello`, `!replies`
+- Auto reaction toggle: `!autoreact on/off`
+- Group welcome toggle: `!welcome on/off`
+- Anti-link toggle: `!antilink on/off` (admins' links are allowed)
+- Group info, admin list, tag all
+- Admin-only kick, promote and demote (bot must also be a group admin)
+- Settings persist in `data/settings.json`
 
 ## Requirements
 - Node.js 18+
-- Python 3 and `yt-dlp`
-- FFmpeg (required for audio conversion and some video merges)
+- Python 3 and yt-dlp
+- FFmpeg (required for MP3 conversion and some video merges)
 
-Install yt-dlp:
+Install:
 ```bash
+npm install
 python -m pip install -U yt-dlp
 ```
-Install FFmpeg using your operating system package manager and ensure `ffmpeg` is on PATH.
+Install FFmpeg for your OS and ensure `ffmpeg` is on PATH.
 
-## Setup
+## Run
 ```bash
-git clone https://github.com/viboda-chamidu/Chamidu-Md.git
-cd Chamidu-Md
-npm install
 cp .env.example .env
 npm start
 ```
-Scan the terminal QR code using WhatsApp > Linked Devices > Link a device.
+Scan the terminal QR using WhatsApp > Linked devices.
 
 ## Commands
 | Command | Description |
 |---|---|
-| `!help` | Show commands |
-| `!ping` | Check bot status |
-| `!dl https://...` | Download video |
-| `!mp3 https://...` | Download audio as MP3 |
+| `!menu`, `!help` | Show commands |
+| `!ping` | Bot status |
+| `!dl URL` | Download video |
+| `!mp3 URL` | Download audio as MP3 |
+| `!sticker` | Reply to an image/video to make a sticker |
+| `!autoreact on/off` | Toggle ❤️ reactions |
+| `!replyadd word|reply` | Add exact-match auto reply |
+| `!replydel word` | Remove an auto reply |
+| `!replies` | List saved auto-reply keywords |
+| `!welcome on/off` | Toggle group welcome (admin) |
+| `!antilink on/off` | Toggle link blocking (admin) |
+| `!groupinfo` | Group details |
+| `!admins` | Mention group admins |
+| `!tagall` | Mention group members (admin) |
+| `!kick @user` | Remove member (admin) |
+| `!promote @user` | Promote member (admin) |
+| `!demote @user` | Demote member (admin) |
 
-Configure `.env`: `MAX_FILE_MB=60`, `DOWNLOAD_TIMEOUT_MS=300000`, `PREFIX=!`.
+## Environment
+Create `.env` from `.env.example`: `PREFIX=!`, `MAX_FILE_MB=60`, `DOWNLOAD_TIMEOUT_MS=300000`.
 
-## Important
-This project uses an unofficial WhatsApp Web client library. It may stop working after WhatsApp changes and may carry account restrictions risk. Use responsibly and consider a separate test number. Keep `.wwebjs_auth/` private: it contains login session data. Never commit `.env` or session files.
+## WhatsApp limitations
+AI chat/AI agent, image search, and online TTS need external services or a local speech engine, so they are not included. Status-seen automation, deleted-message recovery, View Once recovery, and guaranteed channel reactions are not provided: this library does not expose reliable supported access for them.
 
-Only download media you own or have permission to download. Respect copyright and each platform's terms.
-
-## Hosting
-The bot needs a persistent Node.js process and persistent storage for its WhatsApp session. GitHub Actions is not a 24/7 host; use a suitable always-on host or your own machine/server.
+## Hosting and safety
+Requires an always-running Node.js process and persistent storage for `.wwebjs_auth/` and `data/settings.json`. GitHub Actions is not a 24/7 host. Keep session data private; never commit `.env` or `.wwebjs_auth/`. This unofficial WhatsApp Web library may break after WhatsApp changes or carry account restrictions risk. Only download media you own or are allowed to download, and follow platform terms.

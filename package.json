@@ -1,7 +1,7 @@
 {
-  "name": "wa-downloader-bot",
-  "version": "1.0.0",
-  "description": "WhatsApp media downloader bot using whatsapp-web.js and yt-dlp",
+  "name": "chamidu-md",
+  "version": "2.0.0",
+  "description": "WhatsApp multi-feature bot with group tools, auto replies, stickers and media downloads",
   "main": "index.js",
   "scripts": { "start": "node index.js", "check": "node --check index.js" },
   "engines": { "node": ">=18" },

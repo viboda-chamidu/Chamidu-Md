@@ -1,8 +1,6 @@
 node_modules/
+.env
 .wwebjs_auth/
 .wwebjs_cache/
-.env
-tmp/
-*.mp4
-*.mp3
-*.m4a
+data/settings.json
+*.log
