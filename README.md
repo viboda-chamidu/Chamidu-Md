@@ -1,53 +1,50 @@
-# Chamidu MD
+# WA Downloader Bot
 
-Chamidu MD currently contains a **web dashboard and temporary WhatsApp pairing gateway** at the repository root.
+WhatsApp bot that downloads user-authorized media links using `whatsapp-web.js` and `yt-dlp`.
 
-> **Important:** The repository does not currently contain the bot runtime entrypoint `bot/start.js` or the bot command source files. The `bot/package.json` start script refers to that missing file. This repository can deploy the dashboard, but it is not yet a complete, runnable WhatsApp command bot. Restore the bot runtime source before deploying the bot worker.
+## Features
+- QR-based WhatsApp Web login
+- `!help`, `!ping`, `!dl <URL>`, `!mp3 <URL>`
+- Per-chat download lock
+- Download timeout and file-size checks
+- Temporary file cleanup
+- Environment-based configuration
 
-## Run locally
+## Requirements
+- Node.js 18+
+- Python 3 and `yt-dlp`
+- FFmpeg (required for audio conversion and some video merges)
 
-Requirements: Node.js 20 or newer.
-
+Install yt-dlp:
 ```bash
-npm ci
-cp .env.example .env
-npm run dev
+python -m pip install -U yt-dlp
 ```
+Install FFmpeg using your operating system package manager and ensure `ffmpeg` is on PATH.
 
-Open http://localhost:3000. For real WhatsApp pairing, select **Live Port** in the pairing screen. Sandbox mode is a demonstration and does not create a usable WhatsApp session.
-
-## Deploy the dashboard to Render
-
-A `render.yaml` Blueprint is included.
-
-1. Push this repository to GitHub and merge the deployment-readiness changes into `main`.
-2. In Render, choose **New + → Blueprint**, then select this repository.
-3. Render reads `render.yaml`, installs dependencies, builds the Vite client and starts the Express server.
-4. Wait for the service to become **Live**, then open its generated URL.
-
-The service uses the host-provided `PORT`; do not hardcode a port in Render settings. Keep `NODE_ENV=production`.
-
-## Environment variables
-
-Set secrets only in the hosting provider's Environment settings, never in Git:
-
-- `SESSION_ID`: only for a real bot runtime that supports it.
-- `POSTGRESQL_URL`: private PostgreSQL connection string if the bot runtime needs it.
-- `GEMINI_API_KEY`: optional; only needed by Gemini-powered features.
-- `APP_URL`: optional public service URL for features that need a canonical callback URL.
-
-Copy `.env.example` for local configuration. Do not commit `.env`, `config.env`, credentials, or session strings.
-
-## Security action required
-
-An earlier version of `bot/config.js` contained hardcoded session/database values. Treat those values as compromised: rotate the database password and revoke/recreate the old WhatsApp session. Removing them from the latest source does not erase them from Git history.
-
-## Build check
-
+## Setup
 ```bash
-npm ci
-npm run build
+git clone https://github.com/viboda-chamidu/Chamidu-Md.git
+cd Chamidu-Md
+npm install
+cp .env.example .env
 npm start
 ```
+Scan the terminal QR code using WhatsApp > Linked Devices > Link a device.
 
-The GitHub Actions workflow runs dependency installation and the production build on pushes and pull requests.
+## Commands
+| Command | Description |
+|---|---|
+| `!help` | Show commands |
+| `!ping` | Check bot status |
+| `!dl https://...` | Download video |
+| `!mp3 https://...` | Download audio as MP3 |
+
+Configure `.env`: `MAX_FILE_MB=60`, `DOWNLOAD_TIMEOUT_MS=300000`, `PREFIX=!`.
+
+## Important
+This project uses an unofficial WhatsApp Web client library. It may stop working after WhatsApp changes and may carry account restrictions risk. Use responsibly and consider a separate test number. Keep `.wwebjs_auth/` private: it contains login session data. Never commit `.env` or session files.
+
+Only download media you own or have permission to download. Respect copyright and each platform's terms.
+
+## Hosting
+The bot needs a persistent Node.js process and persistent storage for its WhatsApp session. GitHub Actions is not a 24/7 host; use a suitable always-on host or your own machine/server.
