@@ -1,6 +1,6 @@
 node_modules/
 .env
-.wwebjs_auth/
-.wwebjs_cache/
+session/
+auth_info_baileys/
 data/settings.json
 *.log

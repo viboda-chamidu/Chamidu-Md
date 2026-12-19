@@ -1,65 +1,39 @@
-# CHAMIDU-MD WhatsApp Bot
+# CHAMIDU-MD V3
 
-A no-external-API-key WhatsApp bot built with whatsapp-web.js.
-
-## Included
-- QR login and persistent LocalAuth session
-- Help/menu and ping
-- Video and MP3 downloads via yt-dlp + FFmpeg
-- Create a sticker by replying to an image/video with `!sticker`
-- Exact-keyword auto replies: `!replyadd hello|Hi there!`, `!replydel hello`, `!replies`
-- Auto reaction toggle: `!autoreact on/off`
-- Group welcome toggle: `!welcome on/off`
-- Anti-link toggle: `!antilink on/off` (admins' links are allowed)
-- Group info, admin list, tag all
-- Admin-only kick, promote and demote (bot must also be a group admin)
-- Settings persist in `data/settings.json`
+WhatsApp companion-device bot using Baileys pairing-code login.
 
 ## Requirements
-- Node.js 18+
-- Python 3 and yt-dlp
-- FFmpeg (required for MP3 conversion and some video merges)
+- Node.js 20+
+- Python 3 + yt-dlp
+- FFmpeg (for MP3 conversion and video merging)
 
-Install:
+## Install
 ```bash
 npm install
 python -m pip install -U yt-dlp
 ```
-Install FFmpeg for your OS and ensure `ffmpeg` is on PATH.
+Install FFmpeg and ensure it is on PATH.
 
-## Run
+## Start and pair
 ```bash
-cp .env.example .env
 npm start
 ```
-Scan the terminal QR using WhatsApp > Linked devices.
+Enter your own WhatsApp number at the terminal prompt with country code, digits only (Sri Lanka: 94 followed by the number without its leading 0). The bot prints a temporary pairing code. On your phone open WhatsApp > Linked Devices > Link a Device > Link with phone number instead, then enter the code. Never share the code or session folder.
+
+After pairing, credentials are saved in `session/`; subsequent starts reconnect automatically. Keep this folder on persistent private storage. Do not upload it to GitHub.
 
 ## Commands
-| Command | Description |
-|---|---|
-| `!menu`, `!help` | Show commands |
-| `!ping` | Bot status |
-| `!dl URL` | Download video |
-| `!mp3 URL` | Download audio as MP3 |
-| `!sticker` | Reply to an image/video to make a sticker |
-| `!autoreact on/off` | Toggle ❤️ reactions |
-| `!replyadd word|reply` | Add exact-match auto reply |
-| `!replydel word` | Remove an auto reply |
-| `!replies` | List saved auto-reply keywords |
-| `!welcome on/off` | Toggle group welcome (admin) |
-| `!antilink on/off` | Toggle link blocking (admin) |
-| `!groupinfo` | Group details |
-| `!admins` | Mention group admins |
-| `!tagall` | Mention group members (admin) |
-| `!kick @user` | Remove member (admin) |
-| `!promote @user` | Promote member (admin) |
-| `!demote @user` | Demote member (admin) |
+- `!menu`, `!help`, `!ping`
+- `!dl URL` video download
+- `!mp3 URL` audio download
+- Reply to an image with `!sticker`
+- `!autoreact on/off`
+- `!replyadd keyword|reply`, `!replydel keyword`, `!replies`
+- Group admins: `!antilink on/off`, `!welcome on/off`, `!tagall`, `!kick @user`, `!promote @user`, `!demote @user`
+- `!groupinfo`, `!admins`
 
 ## Environment
-Create `.env` from `.env.example`: `PREFIX=!`, `MAX_FILE_MB=60`, `DOWNLOAD_TIMEOUT_MS=300000`.
+Optional `.env`: `PREFIX=!`, `MAX_FILE_MB=60`, `DOWNLOAD_TIMEOUT_MS=300000`, `PHONE_NUMBER=` (digits only; otherwise prompt appears).
 
-## WhatsApp limitations
-AI chat/AI agent, image search, and online TTS need external services or a local speech engine, so they are not included. Status-seen automation, deleted-message recovery, View Once recovery, and guaranteed channel reactions are not provided: this library does not expose reliable supported access for them.
-
-## Hosting and safety
-Requires an always-running Node.js process and persistent storage for `.wwebjs_auth/` and `data/settings.json`. GitHub Actions is not a 24/7 host. Keep session data private; never commit `.env` or `.wwebjs_auth/`. This unofficial WhatsApp Web library may break after WhatsApp changes or carry account restrictions risk. Only download media you own or are allowed to download, and follow platform terms.
+## Notes
+This is an unofficial WhatsApp Web companion integration. WhatsApp can change or restrict unofficial clients, and pairing may be rate-limited or unavailable. Use only an account you control. Pairing codes are short-lived and must remain private. GitHub Actions only checks syntax/dependency installation; it is not a 24/7 host. For stable operation use a private machine/server with persistent storage. Download only media you own or have permission to download.
